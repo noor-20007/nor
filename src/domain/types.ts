@@ -22,6 +22,7 @@ export interface HabitConfig {
   pagesPerJuz?: number                   // quran
   countsWhenExcused?: boolean            // quran
   targetHours?: number                   // work
+  targetSessions?: number                // gym, per week
 }
 
 /** Every field is optional: each habit kind fills only its own. */
@@ -53,10 +54,29 @@ export interface HabitVersion {
 
 export interface HabitLog { habitId: string; date: DateStr; value: LogValue }
 export interface DayStatus { date: DateStr; excused: boolean; dayOff: boolean; note: string }
-export interface Task { id: string; title: string; date: DateStr; done: boolean }
+export interface Task { id: string; title: string; date: DateStr; done: boolean; goalId?: string | null }
 export interface Settings {
   timezone: string
   weekStart: number
   dayRollover: string
   visionBoardPath: string | null
+  gymPatterns: Record<'A' | 'B', number[]>
 }
+export interface GymWeek { weekStart: DateStr; pattern: 'A' | 'B' }
+export interface StudyBlock {
+  id: string; title: string; category: string; startDate: DateStr; endDate: DateStr
+  weeklyHours: number; studyDays: number[]; archived: boolean
+}
+export interface StudyTopic { id: string; blockId: string; title: string; done: boolean }
+export interface StudyLog { blockId: string; date: DateStr; minutes: number }
+export type GoalType = 'number' | 'count' | 'milestones' | 'habit'
+export const CATEGORIES = ['Faith', 'Health', 'Study', 'Career', 'Money', 'Personal'] as const
+export interface Goal {
+  id: string; title: string; category: string; type: GoalType
+  startValue: number | null; currentValue: number | null; targetValue: number | null
+  habitId: string | null; deadline: DateStr; imagePath: string | null
+}
+export interface Milestone {
+  id: string; goalId: string; title: string; weight: number; dueDate: DateStr | null; doneAt: DateStr | null
+}
+export interface WeeklyReview { weekStart: DateStr; wentWell: string; slipped: string; topThree: string }

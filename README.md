@@ -14,7 +14,7 @@ npm run build
 ## Set up Supabase
 
 1. Create a project at supabase.com.
-2. In the SQL editor, run `supabase/migrations/0001_phase1.sql`.
+2. In the SQL editor, run the files in `supabase/migrations/` in order, each once.
 3. In Authentication, add your user (email and password), then turn off new sign-ups.
 4. Copy `.env.example` to `.env.local` and fill in the project URL and the **anon** key.
    Never use the service role key here.

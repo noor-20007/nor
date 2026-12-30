@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Card, Chip, NumberField } from '../../components/ui.tsx'
 import { addDays, weekStart } from '../../domain/dates.ts'
 import { khatmaProgress, type HabitResult } from '../../domain/scoring.ts'
@@ -17,6 +18,8 @@ interface Props {
   timezone: string
   weekStartDay: number
   save: (habitId: string, value: LogValue) => void
+  gym: ReactNode
+  study: (title: string) => ReactNode
 }
 
 export function HabitList(props: Props) {
@@ -40,6 +43,7 @@ export function HabitList(props: Props) {
 
   return results.map(({ habit, version, applies }) => {
     const { kind, id } = habit
+    if (habit.key === 'gym') return <div key={id}>{props.gym}</div>
     const value = values[id] ?? {}
     const set = (patch: LogValue) => save(id, { ...value, ...patch })
     const note = applies || version.weight === 0 ? undefined : t.day.outOfScore
@@ -124,7 +128,7 @@ export function HabitList(props: Props) {
         return card(<NumberField label={t.work.hours} value={value.hours} max={24} onSave={(hours) => set({ hours })} />)
 
       case 'study':
-        return null // study blocks arrive in phase 2
+        return <div key={id}>{props.study(habit.name)}</div>
 
       case 'meals':
         return card(

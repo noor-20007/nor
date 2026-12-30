@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useBoardUrl } from '../../data/hooks.ts'
+import { useImageUrl } from '../../data/hooks.ts'
 import { t } from '../../i18n/ar.ts'
 
 export function VisionBoard({ path }: { path: string | null }) {
-  const { data: url } = useBoardUrl(path)
+  const { data: url } = useImageUrl(path)
   const dialog = useRef<HTMLDialogElement>(null)
   const [zoomed, setZoomed] = useState(false)
 

@@ -13,10 +13,10 @@ export function TaskList({ tasks, date, write }: { tasks: Task[]; date: string; 
           <li key={task.id} className="flex items-center gap-2">
             <label className="flex min-h-10 flex-1 items-center gap-2">
               <input type="checkbox" className="size-5 accent-accent" checked={task.done}
-                onChange={() => write({ type: 'task', task: { ...task, done: !task.done } })} />
+                onChange={() => write({ type: 'put', table: 'tasks', rows: [{ ...task, done: !task.done }] })} />
               <span className={task.done ? 'text-muted line-through' : ''}>{task.title}</span>
             </label>
-            <button type="button" className="text-sm text-muted" onClick={() => write({ type: 'deleteTask', id: task.id })}>
+            <button type="button" className="text-sm text-muted" onClick={() => write({ type: 'remove', table: 'tasks', row: task })}>
               {t.tasks.remove}
             </button>
           </li>
@@ -25,7 +25,7 @@ export function TaskList({ tasks, date, write }: { tasks: Task[]; date: string; 
       <form className="flex gap-2" onSubmit={(e) => {
         e.preventDefault()
         if (!title.trim()) return
-        write({ type: 'task', task: { id: crypto.randomUUID(), title: title.trim(), date, done: false } })
+        write({ type: 'put', table: 'tasks', rows: [{ id: crypto.randomUUID(), title: title.trim(), date, done: false, goalId: null }] })
         setTitle('')
       }}>
         <input className="field min-w-0 flex-1" placeholder={t.tasks.add} aria-label={t.tasks.add}

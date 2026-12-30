@@ -118,6 +118,7 @@ export function scoreDay(input: DayInput): DayResult {
         (kind === 'prayers' || kind === 'sunnah' || (kind === 'quran' && !version.config.countsWhenExcused))
       const applies =
         version.weight > 0 &&
+        habit.key !== 'gym' &&
         !excusedOut &&
         version.schedule.days.includes(weekday(date)) &&
         !(kind === 'work' && dayOff) &&
@@ -125,7 +126,9 @@ export function scoreDay(input: DayInput): DayResult {
       return [{ habit, version, applies, score: habitScore(kind, version.config, logs[habit.id], input) }]
     })
 
-  const logged = Object.values(logs).some((v) => v !== undefined)
+  // a gym session alone does not make this a logged day: gym is weekly only
+  const gym = input.habits.find((h) => h.key === 'gym')?.id
+  const logged = Object.entries(logs).some(([id, v]) => v !== undefined && id !== gym)
   // closed and empty = "not logged"; open days only average what has been logged so far
   const counted = habits.filter((h) => h.applies && (closed ? logged : h.score !== null))
   const weights = counted.reduce((a, h) => a + h.version.weight, 0)

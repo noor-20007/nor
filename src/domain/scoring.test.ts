@@ -49,6 +49,9 @@ describe('day rules', () => {
   it('keeps an empty day out of the averages', () => {
     expect(score({})).toMatchObject({ score: null, logged: false })
   })
+  it('ignores a gym session in the daily score', () => {
+    expect(score({ gym: { done: true } })).toMatchObject({ score: null, logged: false })
+  })
   it('counts unlogged prayers as missed when closed', () => {
     const value: LogValue = { prayers: { fajr: 'on_time' } }
     expect(habitScore('prayers', {}, value, { date: sunday, closed: false })).toBe(100)

@@ -88,6 +88,8 @@ declare t text;
 begin
   foreach t in array array['settings','habits','habit_versions','habit_logs','day_status','tasks'] loop
     execute format('alter table public.%I enable row level security', t);
+    -- new Supabase projects do not expose tables to the app without an explicit grant
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
     execute format(
       'create policy owner_only on public.%I for all to authenticated
          using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);

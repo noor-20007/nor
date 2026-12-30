@@ -3,6 +3,7 @@ import type { Habit, HabitVersion, Settings, SunnahItem } from '../domain/types.
 
 export const defaultSettings: Settings = {
   timezone: 'Africa/Cairo', weekStart: 6, dayRollover: '03:00', visionBoardPath: null,
+  gymPatterns: { A: [6, 1, 3], B: [0, 2, 4] },
 }
 
 const sunnah: SunnahItem[] = [
@@ -31,6 +32,8 @@ const list: Default[] = [
   { key: 'problems', name: 'حل المسائل', kind: 'count', weight: 0, config: {} },
   { key: 'reading', name: 'القراءة', kind: 'reading', weight: 0, config: {} },
   { key: 'meals', name: 'الأكل الصحي', kind: 'meals', weight: 10, config: {} },
+  // weekly score only, never the daily one
+  { key: 'gym', name: 'الجيم', kind: 'check', weight: 0, config: { targetSessions: 3 } },
 ]
 
 export const defaultHabits = list.map(({ key, name, kind, weight, config, days }, sortOrder) => ({

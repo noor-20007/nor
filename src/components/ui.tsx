@@ -50,3 +50,26 @@ export function NumberField({ label, value, onSave, max }: {
     </label>
   )
 }
+
+/** Text or date input that saves when it loses focus. */
+export function TextField({ label, value, onSave, type = 'text', multiline }: {
+  label: string; value: string; onSave: (v: string) => void; type?: 'text' | 'date'; multiline?: boolean
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const props = {
+    value: draft ?? value,
+    onChange: (e: { target: { value: string } }) => setDraft(e.target.value),
+    onBlur: () => {
+      if (draft !== null && draft !== value) onSave(draft.trim())
+      setDraft(null)
+    },
+  }
+  return (
+    <label className={`flex gap-2 text-sm ${multiline ? 'flex-col' : 'items-center'}`}>
+      {label}
+      {multiline
+        ? <textarea rows={3} className="field py-2" {...props} />
+        : <input type={type} className="field min-w-0 flex-1" {...props} />}
+    </label>
+  )
+}

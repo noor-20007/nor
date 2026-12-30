@@ -5,10 +5,13 @@ import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { supabase } from './data/client.ts'
 import { RepoContext, useData } from './data/hooks.ts'
 import { localRepo } from './data/localRepo.ts'
+import { exportOverdue } from './data/reminder.ts'
 import { supabaseRepo } from './data/supabaseRepo.ts'
+import { GoalsPage } from './features/goals/GoalsPage.tsx'
 import { LoginPage } from './features/auth/LoginPage.tsx'
 import { SettingsPage } from './features/settings/SettingsPage.tsx'
 import { TodayPage } from './features/today/TodayPage.tsx'
+import { WeekPage } from './features/week/WeekPage.tsx'
 import { t } from './i18n/ar.ts'
 
 const Message = ({ children }: { children: React.ReactNode }) => (
@@ -60,7 +63,12 @@ function Shell() {
   return (
     <>
       <main className="mx-auto max-w-2xl p-4 pb-24">
+        {exportOverdue(data.logs.map((l) => l.date).sort()[0], new Date().toISOString().slice(0, 10)) && (
+          <NavLink to="/settings" className="mb-4 block rounded-xl border border-accent p-3 text-center text-sm">{t.exportReminder}</NavLink>
+        )}
         <Routes>
+          <Route path="/week" element={<WeekPage data={data} />} />
+          <Route path="/goals" element={<GoalsPage data={data} />} />
           <Route path="/settings" element={<SettingsPage data={data} />} />
           <Route path="*" element={<TodayPage data={data} />} />
         </Routes>
@@ -69,7 +77,7 @@ function Shell() {
         <p role="alert" className="fixed inset-x-4 bottom-20 rounded-xl bg-accent p-3 text-center text-on-accent">{t.saveError}</p>
       )}
       <nav className="fixed inset-x-0 bottom-0 flex justify-center gap-8 border-t border-line bg-surface p-3">
-        {([['/', t.nav.today], ['/settings', t.nav.settings]] as const).map(([to, label]) => (
+        {([['/', t.nav.today], ['/week', t.nav.week], ['/goals', t.nav.goals], ['/settings', t.nav.settings]] as const).map(([to, label]) => (
           <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'font-bold text-accent' : 'text-muted')}>
             {label}
           </NavLink>

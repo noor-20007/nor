@@ -13,7 +13,9 @@ export function useData() {
     queryKey: ['data'],
     queryFn: async () => {
       const data = await repo.load()
-      if (data.habits.length && data.versions.length) return data
+      // also adds habits that a newer version of the app introduced
+      const has = (key: string) => data.habits.some((h) => h.key === key && data.versions.some((v) => v.habitId === h.id))
+      if (defaultHabits.every((d) => has(d.habit.key))) return data
       await repo.seed(defaultHabits, defaultSettings)
       return repo.load()
     },
@@ -36,11 +38,11 @@ export function useWrite() {
   })
 }
 
-export function useBoardUrl(path: string | null) {
+export function useImageUrl(path: string | null) {
   const repo = useRepo()
   return useQuery({
-    queryKey: ['board', path],
-    queryFn: () => repo.boardUrl(path!),
+    queryKey: ['image', path],
+    queryFn: () => repo.imageUrl(path!),
     enabled: !!path,
     staleTime: 50 * 60_000,
     refetchInterval: 50 * 60_000,

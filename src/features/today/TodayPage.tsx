@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Chip } from '../../components/ui.tsx'
 import { useToday, useWrite } from '../../data/hooks.ts'
+import { dayResult } from '../../data/selectors.ts'
 import type { Data } from '../../data/repo.ts'
 import { clean } from '../../domain/clean.ts'
 import { addDays, weekday } from '../../domain/dates.ts'
-import { scoreDay } from '../../domain/scoring.ts'
-import type { DayStatus, LogValue } from '../../domain/types.ts'
+import { morningTimes } from '../../domain/prayerTimes.ts'
+import type { DayStatus } from '../../domain/types.ts'
 import { t } from '../../i18n/ar.ts'
+import { GymCard } from './GymCard.tsx'
 import { HabitList } from './HabitList.tsx'
+import { StudyCard } from './StudyCard.tsx'
 import { ScoreRing } from './ScoreRing.tsx'
 import { TaskList } from './TaskList.tsx'
 import { VisionBoard } from './VisionBoard.tsx'
@@ -24,19 +27,15 @@ export function TodayPage({ data }: { data: Data }) {
   const statusOf = (d: string): DayStatus =>
     data.days.find((s) => s.date === d) ?? { date: d, excused: false, dayOff: false, note: '' }
   const status = statusOf(date)
-  const values: Record<string, LogValue> = Object.fromEntries(
-    data.logs.filter((l) => l.date === date).map((l) => [l.habitId, l.value]))
-  const day = scoreDay({
-    date, closed: !isToday, habits: data.habits, versions: data.versions, logs: values,
-    excused: status.excused, dayOff: status.dayOff,
-  })
+  const day = dayResult(data, date, today)
   const remaining = day.habits.filter((h) => h.applies && h.score === null).length
+  const times = morningTimes(date, settings.timezone)
 
   /** Marks or clears every day from the shown date through `until`. */
   const setExcused = (excused: boolean, until = date) => {
     const days: DayStatus[] = []
     for (let d = date; d <= until && days.length < 60; d = addDays(d, 1)) days.push({ ...statusOf(d), excused })
-    write({ type: 'days', days })
+    write({ type: 'put', table: 'days', rows: days })
   }
 
   return (
@@ -63,7 +62,7 @@ export function TodayPage({ data }: { data: Data }) {
           </p>
           <div className="flex flex-wrap gap-2">
             <Chip on={status.excused} onClick={() => setExcused(!status.excused)}>{t.day.excused}</Chip>
-            <Chip on={status.dayOff} onClick={() => write({ type: 'days', days: [{ ...status, dayOff: !status.dayOff }] })}>
+            <Chip on={status.dayOff} onClick={() => write({ type: 'put', table: 'days', rows: [{ ...status, dayOff: !status.dayOff }] })}>
               {t.day.dayOff}
             </Chip>
           </div>
@@ -77,10 +76,21 @@ export function TodayPage({ data }: { data: Data }) {
         </div>
       </div>
 
+      <p className="text-center text-sm text-muted">
+        {t.prayers.fajr} <span dir="ltr">{times.fajr}</span> · {t.sunrise} <span dir="ltr">{times.sunrise}</span>
+      </p>
+
       <HabitList
-        key={date} results={day.habits} values={values} logs={data.logs} date={date} isToday={isToday}
+        key={date} results={day.habits} values={day.values} logs={data.logs} date={date} isToday={isToday}
         excused={status.excused} timezone={settings.timezone} weekStartDay={settings.weekStart}
-        save={(habitId, value) => write({ type: 'log', habitId, date, value: clean(value) })}
+        save={(habitId, value) => {
+          const next = clean(value)
+          write(next
+            ? { type: 'put', table: 'logs', rows: [{ habitId, date, value: next }] }
+            : { type: 'remove', table: 'logs', row: { habitId, date, value } })
+        }}
+        gym={<GymCard data={data} date={date} write={write} />}
+        study={(title) => <StudyCard data={data} date={date} title={title} write={write} />}
       />
       <TaskList tasks={data.tasks.filter((x) => x.date === date)} date={date} write={write} />
     </div>

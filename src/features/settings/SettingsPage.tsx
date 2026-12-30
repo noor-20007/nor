@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Card, Chip, NumberField } from '../../components/ui.tsx'
 import { supabase } from '../../data/client.ts'
-import { useBoardUrl, useRepo, useToday, useWrite } from '../../data/hooks.ts'
+import { useImageUrl, useRepo, useToday, useWrite } from '../../data/hooks.ts'
 import type { Data } from '../../data/repo.ts'
 import { versionFor } from '../../domain/scoring.ts'
 import { PRAYERS, type Habit, type HabitVersion, type Prayer, type SunnahItem } from '../../domain/types.ts'
 import { t } from '../../i18n/ar.ts'
+import { Backup } from './Backup.tsx'
+import { GymPatterns } from './GymPatterns.tsx'
+import { StudyBlocks } from './StudyBlocks.tsx'
 
 export function SettingsPage({ data }: { data: Data }) {
   const today = useToday(data.settings.timezone, data.settings.dayRollover)
@@ -19,6 +22,9 @@ export function SettingsPage({ data }: { data: Data }) {
         const version = versionFor(data.versions, habit.id, today)
         return version && <HabitSetting key={habit.id} habit={habit} version={version} today={today} />
       })}
+      <GymPatterns patterns={data.settings.gymPatterns} />
+      <StudyBlocks data={data} today={today} />
+      <Backup data={data} />
       {supabase && (
         <button type="button" className="button w-full" onClick={() => supabase!.auth.signOut()}>{t.login.signOut}</button>
       )}
@@ -29,12 +35,12 @@ export function SettingsPage({ data }: { data: Data }) {
 function BoardSetting({ path }: { path: string | null }) {
   const repo = useRepo()
   const { mutateAsync: write } = useWrite()
-  const { data: url } = useBoardUrl(path)
+  const { data: url } = useImageUrl(path)
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   const upload = async (file: File) => {
     setState('busy')
     try {
-      await write({ type: 'settings', patch: { visionBoardPath: await repo.uploadBoard(file) } })
+      await write({ type: 'settings', patch: { visionBoardPath: await repo.uploadImage(file, 'vision-board') } })
       setState('idle')
     } catch {
       setState('failed')
@@ -94,6 +100,10 @@ function HabitSetting({ habit, version, today }: { habit: Habit; version: HabitV
           ))}
         </div>
 
+        {habit.key === 'gym' && (
+          <NumberField label={t.settings.targetSessions} value={config.targetSessions} max={7}
+            onSave={(targetSessions) => configure({ targetSessions: targetSessions || 3 })} />
+        )}
         {habit.kind === 'wake' && (
           <>
             <label className="flex items-center gap-2 text-sm">
@@ -153,7 +163,7 @@ function HabitSetting({ habit, version, today }: { habit: Habit; version: HabitV
         )}
 
         <button type="button" className="button" onClick={() => {
-          write({ type: 'version', version: { ...draft, effectiveFrom: today } })
+          write({ type: 'put', table: 'versions', rows: [{ ...draft, effectiveFrom: today }] })
           setSaved(true)
         }}>
           {saved ? t.settings.saved : t.settings.save}
