@@ -1,6 +1,6 @@
 import type {
   DayStatus, Goal, GymWeek, Habit, HabitLog, HabitVersion, Milestone, Settings, StudyBlock, StudyLog,
-  StudyTopic, Task, WeeklyReview,
+  StudyTopic, Task, WeeklyReview, Weight,
 } from '../domain/types.ts'
 import type { defaultHabits, defaultSettings } from './defaults.ts'
 
@@ -17,6 +17,7 @@ export interface Tables {
   milestones: Milestone
   tasks: Task
   reviews: WeeklyReview
+  weights: Weight
 }
 export type TableName = keyof Tables
 export type Data = { settings: Settings } & { [K in TableName]: Tables[K][] }
@@ -35,6 +36,7 @@ export const TABLES: { [K in TableName]: { db: string; key: (keyof Tables[K] & s
   milestones: { db: 'milestones', key: ['id'] },
   tasks: { db: 'tasks', key: ['id'] },
   reviews: { db: 'weekly_reviews', key: ['weekStart'] },
+  weights: { db: 'weights', key: ['date'] },
 }
 export const tableNames = Object.keys(TABLES) as TableName[]
 

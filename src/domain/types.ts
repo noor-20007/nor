@@ -79,4 +79,5 @@ export interface Goal {
 export interface Milestone {
   id: string; goalId: string; title: string; weight: number; dueDate: DateStr | null; doneAt: DateStr | null
 }
+export interface Weight { date: DateStr; kg: number }
 export interface WeeklyReview { weekStart: DateStr; wentWell: string; slipped: string; topThree: string }

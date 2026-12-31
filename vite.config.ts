@@ -13,7 +13,12 @@ export default defineConfig({
       manifest: {
         name: '2027 is my year', short_name: '2027', lang: 'ar', dir: 'rtl', display: 'standalone',
         theme_color: '#c4457a', background_color: '#faf6f2',
-        icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
+        start_url: '/', scope: '/',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
     }),
   ],

@@ -14,6 +14,7 @@ import { StudyCard } from './StudyCard.tsx'
 import { ScoreRing } from './ScoreRing.tsx'
 import { TaskList } from './TaskList.tsx'
 import { VisionBoard } from './VisionBoard.tsx'
+import { WeightCard } from './WeightCard.tsx'
 
 export function TodayPage({ data }: { data: Data }) {
   const { settings } = data
@@ -92,6 +93,7 @@ export function TodayPage({ data }: { data: Data }) {
         gym={<GymCard data={data} date={date} write={write} />}
         study={(title) => <StudyCard data={data} date={date} title={title} write={write} />}
       />
+      <WeightCard data={data} date={date} write={write} />
       <TaskList tasks={data.tasks.filter((x) => x.date === date)} date={date} write={write} />
     </div>
   )

@@ -5,7 +5,7 @@ export const t = {
   saveError: 'آخر تغيير ما اتحفظش. محتاج يتسجل تاني.',
   retry: 'إعادة المحاولة',
   missingConfig: 'إعدادات Supabase ناقصة. المتغيرين المطلوبين مكتوبين في ملف README.',
-  nav: { today: 'النهارده', week: 'الأسبوع', goals: 'الأهداف', settings: 'الإعدادات' },
+  nav: { today: 'النهارده', week: 'الأسبوع', goals: 'الأهداف', progress: 'التقدم', settings: 'الإعدادات' },
   sunrise: 'الشروق',
   exportReminder: 'آخر نسخة احتياطية من أكتر من 30 يوم.',
   login: { title: 'تسجيل الدخول', email: 'الإيميل', password: 'كلمة السر', submit: 'دخول', failed: 'الإيميل أو كلمة السر مش مظبوطين', signOut: 'تسجيل الخروج' },
@@ -74,9 +74,19 @@ export const t = {
     last: (d: string) => `آخر تصدير ${d}`,
     tables: {
       habits: 'العادات', versions: 'إعدادات العادات', logs: 'تسجيل العادات', days: 'حالة الأيام',
-      gymWeeks: 'أسابيع الجيم', blocks: 'بلوكات المذاكرة', topics: 'المواضيع', studyLogs: 'ساعات المذاكرة',
+      gymWeeks: 'أسابيع الجيم', weights: 'الوزن', blocks: 'بلوكات المذاكرة', topics: 'المواضيع', studyLogs: 'ساعات المذاكرة',
       goals: 'الأهداف', milestones: 'الخطوات', tasks: 'المهام', reviews: 'المراجعات',
     },
+  },
+  months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  progress: {
+    daysLeft: 'يوم باقي في 2027', year: 'السنة', monthly: 'متوسط كل شهر', habits: 'كل عادة لوحدها',
+    problems: 'حل المسائل', total: (n: number) => `${n} مسألة`, khatmas: 'الختمات', khatma: (n: number) => `الختمة ${n}`,
+    noKhatma: 'أول ختمة لسه في الطريق.', empty: 'لسه مفيش أيام متسجلة.', less: 'أقل', more: 'أكتر', table: 'الأرقام',
+  },
+  weight: {
+    title: 'الوزن', kg: 'كيلو', thisWeek: 'اتسجل الأسبوع ده', last: (kg: number) => `آخر وزن ${kg}`,
+    empty: 'لسه مفيش وزن متسجل.', chart: 'منحنى الوزن',
   },
   weekdays: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
 }

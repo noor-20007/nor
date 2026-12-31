@@ -9,6 +9,7 @@ import { exportOverdue } from './data/reminder.ts'
 import { supabaseRepo } from './data/supabaseRepo.ts'
 import { GoalsPage } from './features/goals/GoalsPage.tsx'
 import { LoginPage } from './features/auth/LoginPage.tsx'
+import { ProgressPage } from './features/progress/ProgressPage.tsx'
 import { SettingsPage } from './features/settings/SettingsPage.tsx'
 import { TodayPage } from './features/today/TodayPage.tsx'
 import { WeekPage } from './features/week/WeekPage.tsx'
@@ -69,6 +70,7 @@ function Shell() {
         <Routes>
           <Route path="/week" element={<WeekPage data={data} />} />
           <Route path="/goals" element={<GoalsPage data={data} />} />
+          <Route path="/progress" element={<ProgressPage data={data} />} />
           <Route path="/settings" element={<SettingsPage data={data} />} />
           <Route path="*" element={<TodayPage data={data} />} />
         </Routes>
@@ -76,8 +78,8 @@ function Shell() {
       {writes.at(-1) === 'error' && (
         <p role="alert" className="fixed inset-x-4 bottom-20 rounded-xl bg-accent p-3 text-center text-on-accent">{t.saveError}</p>
       )}
-      <nav className="fixed inset-x-0 bottom-0 flex justify-center gap-8 border-t border-line bg-surface p-3">
-        {([['/', t.nav.today], ['/week', t.nav.week], ['/goals', t.nav.goals], ['/settings', t.nav.settings]] as const).map(([to, label]) => (
+      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-line bg-surface px-2 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm sm:justify-center sm:gap-10">
+        {([['/', t.nav.today], ['/week', t.nav.week], ['/goals', t.nav.goals], ['/progress', t.nav.progress], ['/settings', t.nav.settings]] as const).map(([to, label]) => (
           <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'font-bold text-accent' : 'text-muted')}>
             {label}
           </NavLink>

@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const owner = '00000000-0000-0000-0000-00000000000a'
 const other = '00000000-0000-0000-0000-00000000000b'
 const tables = ['settings', 'habits', 'habit_versions', 'habit_logs', 'day_status', 'tasks',
-  'gym_weeks', 'study_blocks', 'study_topics', 'study_logs', 'goals', 'milestones', 'weekly_reviews']
+  'gym_weeks', 'study_blocks', 'study_topics', 'study_logs', 'goals', 'milestones', 'weekly_reviews', 'weights']
 let db: PGlite
 
 const as = async (user: string | null) => {
@@ -31,7 +31,7 @@ beforeAll(async () => {
       $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
     insert into auth.users values ('${owner}'), ('${other}');
   `)
-  for (const file of ['0001_phase1.sql', '0002_phase2.sql']) {
+  for (const file of ['0001_phase1.sql', '0002_phase2.sql', '0003_phase3.sql']) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'))
   }
   await db.exec(`
@@ -53,6 +53,7 @@ beforeAll(async () => {
     insert into goals (id, title, category, type, deadline, habit_id) values ('${owner}', 'g', 'Study', 'habit', '2027-12-31', '${owner}');
     insert into milestones (goal_id, title) values ('${owner}', 'm');
     insert into weekly_reviews (week_start) values ('2027-01-02');
+    insert into weights (date, kg) values ('2027-01-02', 70);
     insert into storage.objects values ('images', '${owner}/board.png');
   `)
 }, 60_000)

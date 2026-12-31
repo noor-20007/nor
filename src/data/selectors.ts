@@ -6,12 +6,23 @@ import type { LogValue } from '../domain/types.ts'
 import { weekStart } from '../domain/dates.ts'
 import type { Data } from './repo.ts'
 
+const indexes = new WeakMap<object, Map<string, unknown[]>>()
+function onDate<T extends { date: string }>(list: T[], date: string): T[] {
+  let index = indexes.get(list) as Map<string, T[]> | undefined
+  if (!index) {
+    index = new Map()
+    for (const item of list) index.set(item.date, [...(index.get(item.date) ?? []), item])
+    indexes.set(list, index)
+  }
+  return index.get(date) ?? []
+}
+
 export function dayResult(data: Data, date: string, today: string) {
   const values: Record<string, LogValue> = Object.fromEntries(
-    data.logs.filter((l) => l.date === date).map((l) => [l.habitId, l.value]))
+    onDate(data.logs, date).map((l) => [l.habitId, l.value]))
   // study hours live in study_logs, one row per block
   const study = data.habits.find((h) => h.kind === 'study')
-  const hours = studyHours(data.studyLogs, date)
+  const hours = studyHours(onDate(data.studyLogs, date), date)
   if (study && hours !== undefined) values[study.id] = { hours }
   const status = data.days.find((s) => s.date === date)
   const day = scoreDay({
